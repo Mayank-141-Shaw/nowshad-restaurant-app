@@ -1,0 +1,34 @@
+name: Test and mail
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run_tests:
+    name: Execute Tests and Notify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Tests
+        id: test_step
+        run: npm test
+
+      - name: Generate Dynamic Notification Summary
+        if: always()
+        run: |
+          echo "### 🚀 CRUD Test Suite Completed!" >> $GITHUB_STEP_SUMMARY
+          echo "* **Resulting Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "* **Triggered By:** @${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "* **Commit SHA:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
